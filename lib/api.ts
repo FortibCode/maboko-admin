@@ -6,21 +6,15 @@
  * l'intergiciel Next peut ainsi protéger les routes avant même le rendu.
  */
 
-/** Adresse visée quand rien n'est configuré. */
-const API_PAR_DEFAUT = 'https://maboko-api.onrender.com';
+/** 
+ * Adresse visée quand rien n'est configuré.
+ * ⚠️ REMPLACE "TON-API-VERCEL" PAR L'URL DE TON API SUR VERCEL 
+ * Exemple : 'https://maboko-api-1234.vercel.app'
+ */
+const API_PAR_DEFAUT = 'https://TON-API-VERCEL.vercel.app';
 
 /**
  * Adresse de l'API.
- *
- * `https://maboko-api.onrender.com` est l'adresse du serveur ; les routes,
- * elles, vivent sous `/api/v1` — le préfixe déclaré dans bootstrap/app.php et
- * routes/api.php du backend. Donner l'une pour l'autre produit un 404 sur
- * chaque appel ; le préfixe est donc ajouté ici quand il manque.
- *
- * Une variable déclarée mais vide était pire encore : `??` ne se déclenche que
- * sur `undefined`, jamais sur une chaîne vide. L'adresse devenait `/api/v1`,
- * relative, et le navigateur refusait de la construire — « Failed to construct
- * URL ». Toute valeur inutilisable retombe donc sur l'adresse par défaut.
  */
 function adresseApi(): string {
   const brute = (process.env.NEXT_PUBLIC_API_URL ?? '').trim();
