@@ -73,7 +73,7 @@ export const ENTREES_NAV: EntreeNav[] = [
       id: 'activite', libelle: 'Missions & courses', iconeKey: 'activity',
       sousLiens: [
         { href: '/missions', libelle: 'Missions', iconeKey: 'briefcase' },
-        { href: '/courses', libelle: 'Allô Chauffeur', iconeKey: 'map' },
+        { href: '/courses', libelle: 'Allô Chauffeur', iconeKey: 'map', compteClef: 'coursesNonTerminees' },
         { href: '/metiers', libelle: 'Métiers', iconeKey: 'artisan' },
       ],
     },

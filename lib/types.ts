@@ -29,6 +29,7 @@ export type TableauDeBord = {
     identitesAVerifier: number;
     litigesOuverts: number;
     justifications?: number;
+    coursesNonTerminees?: number;
   };
 };
 
