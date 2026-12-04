@@ -28,6 +28,7 @@ export type TableauDeBord = {
     chauffeursAValider: number;
     identitesAVerifier: number;
     litigesOuverts: number;
+    justifications?: number;
   };
 };
 
@@ -41,6 +42,7 @@ export type ArtisanAdmin = {
   metiers?: string[];
   badges?: string[];
   statutValidation: 'en_attente' | 'valide' | 'rejete';
+  motifRefus?: string | null;
   compteSuspendu: boolean;
   noteMoyenne: number;
   nbAvis: number;
@@ -62,6 +64,7 @@ export type ChauffeurAdmin = {
   permis: string;
   permisCategories: string | null;
   statutValidation: 'en_attente' | 'valide' | 'rejete';
+  motifRefus?: string | null;
   compteSuspendu: boolean;
   enLigne: boolean;
   nbCoursesTerminees: number;

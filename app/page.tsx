@@ -18,6 +18,7 @@ import {
   IconeAlerte,
   IconeCarteID,
   IconeBalance,
+  IconeEdition,
   IconeCheckCercle,
   IconeHorloge,
   IconeRefresh,
@@ -408,6 +409,7 @@ function FileDAttente({ aTraiter }: { aTraiter: TableauDeBord['aTraiter'] }) {
     { libelle: 'Chauffeurs à valider', valeur: aTraiter.chauffeursAValider, lien: '/chauffeurs', icone: <IconeVoiture taille={18} />, couleur: 'bg-purple-100 text-purple-700' },
     { libelle: 'Identités à vérifier', valeur: aTraiter.identitesAVerifier, lien: '/verifications', icone: <IconeCarteID taille={18} />, couleur: 'bg-indigo-100 text-indigo-700' },
     { libelle: 'Litiges ouverts', valeur: aTraiter.litigesOuverts, lien: '/litiges', icone: <IconeBalance taille={18} />, couleur: 'bg-rose-100 text-rose-700' },
+    { libelle: 'Profils chauffeur modifiés', valeur: aTraiter.justifications ?? 0, lien: '/justifications', icone: <IconeEdition taille={18} />, couleur: 'bg-orange-100 text-orange-700' },
   ].filter((e) => e.valeur > 0);
 
   if (entrees.length === 0) {

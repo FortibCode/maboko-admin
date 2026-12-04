@@ -5,6 +5,7 @@ import { Coquille } from '@/components/Coquille';
 import { BarreOutils } from '@/components/Filtres';
 import { Chargement, EtatErreur, EtatVide } from '@/components/Etats';
 import { Pastille, PastilleSuspendu } from '@/components/Pastille';
+import { ModalRefus } from '@/components/ModalRefus';
 import { Modal, Alerte } from '@/components/Modal';
 import { Pagination, paginer } from '@/components/Pagination';
 import { api, ApiError } from '@/lib/api';
@@ -12,6 +13,14 @@ import { date } from '@/lib/format';
 import type { ChauffeurAdmin, Pagination as PaginationType } from '@/lib/types';
 
 const PAR_PAGE = 5;
+
+const SUGGESTIONS_REFUS = [
+  'Permis de conduire illisible.',
+  'Permis expiré ou catégorie insuffisante.',
+  'Plaque d’immatriculation non conforme.',
+  'Pièce d’identité illisible.',
+  'Informations du véhicule incohérentes.',
+];
 
 export default function PageChauffeurs() {
   const [chauffeurs, setChauffeurs] = useState<ChauffeurAdmin[]>();
@@ -61,13 +70,13 @@ export default function PageChauffeurs() {
     return () => clearTimeout(minuterie);
   }, [charger]);
 
-  const confirmerValidation = async () => {
+  const confirmerValidation = async (motif?: string) => {
     const { chauffeur, decision } = modalValidation;
     if (!chauffeur || !decision) return;
     setModalValidation({ ouvert: false });
     setEnCours(chauffeur.id);
     try {
-      await api.post(`/admin/chauffeurs/${chauffeur.id}/validation`, { decision });
+      await api.post(`/admin/chauffeurs/${chauffeur.id}/validation`, { decision, motif });
       await charger();
       setAlerte({
         ouvert: true,
@@ -75,7 +84,7 @@ export default function PageChauffeurs() {
         titre: decision === 'valide' ? 'Chauffeur validé' : 'Chauffeur refusé',
         message: decision === 'valide'
           ? `${chauffeur.nomComplet} peut maintenant accéder à la plateforme.`
-          : `Le dossier de ${chauffeur.nomComplet} a été refusé.`,
+          : `Le dossier de ${chauffeur.nomComplet} a été refusé. Motif : ${motif}`,
       });
     } catch (e) {
       setAlerte({ ouvert: true, type: 'danger', titre: 'Erreur', message: e instanceof ApiError ? e.message : 'Opération impossible.' });
@@ -213,6 +222,11 @@ export default function PageChauffeurs() {
                         <div className="flex flex-col items-start gap-1.5">
                           <Pastille statut={chauffeur.statutValidation} />
                           {chauffeur.compteSuspendu && <PastilleSuspendu />}
+                          {chauffeur.statutValidation === 'rejete' && chauffeur.motifRefus && (
+                            <p className="cellule-meta max-w-[220px]" title={chauffeur.motifRefus}>
+                              Motif : {chauffeur.motifRefus}
+                            </p>
+                          )}
                           {chauffeur.enLigne && (
                             <span className="pastille-actif pastille-sans-point">
                               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse-dot" />
@@ -305,15 +319,23 @@ export default function PageChauffeurs() {
         )}
       </Coquille>
 
+      <ModalRefus
+        ouvert={modalValidation.ouvert && modalValidation.decision === 'rejete'}
+        titre={`Refuser le chauffeur ${modalValidation.chauffeur?.nomComplet ?? ''}`}
+        suggestions={SUGGESTIONS_REFUS}
+        onConfirmer={(motif) => confirmerValidation(motif)}
+        onAnnuler={() => setModalValidation({ ouvert: false })}
+      />
+
       <Modal
-        ouvert={modalValidation.ouvert}
+        ouvert={modalValidation.ouvert && modalValidation.decision === 'valide'}
         type={modalValidation.decision === 'valide' ? 'succes' : 'danger'}
         titre={modalValidation.decision === 'valide' ? 'Valider ce chauffeur ?' : 'Refuser ce chauffeur ?'}
         message={modalValidation.decision === 'valide'
           ? `${modalValidation.chauffeur?.nomComplet} sera activé sur la plateforme.`
           : `Le dossier de ${modalValidation.chauffeur?.nomComplet} sera refusé.`}
         libelleBoutonOk={modalValidation.decision === 'valide' ? 'Valider' : 'Refuser'}
-        onConfirmer={confirmerValidation}
+        onConfirmer={() => confirmerValidation()}
         onAnnuler={() => setModalValidation({ ouvert: false })}
       />
 
