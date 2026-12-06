@@ -5,12 +5,21 @@ import { Coquille } from '@/components/Coquille';
 import { BarreOutils } from '@/components/Filtres';
 import { Chargement, EtatErreur, EtatVide } from '@/components/Etats';
 import { Modal, Alerte } from '@/components/Modal';
+import { ModalRefus } from '@/components/ModalRefus';
 import { Pagination, paginer } from '@/components/Pagination';
 import { api, ApiError } from '@/lib/api';
 import { date } from '@/lib/format';
 import type { ArtisanAdmin, Pagination as PaginationType } from '@/lib/types';
 
 const PAR_PAGE = 5;
+
+const SUGGESTIONS_REFUS = [
+  'Pièce d’identité illisible.',
+  'Document expiré.',
+  'RCCM manquant ou invalide.',
+  'Informations incohérentes avec la pièce d’identité.',
+  'Photo de profil non conforme.',
+];
 
 const STATUT_CLASSES: Record<string, string> = {
   en_attente: 'pastille-attente',
@@ -75,8 +84,8 @@ export default function PageArtisans() {
     return () => clearTimeout(minuterie);
   }, [charger, recherche]);
 
-  const confirmerValidation = async () => {
-    const { artisan, decision, motif } = modalValidation;
+  const confirmerValidation = async (motif?: string) => {
+    const { artisan, decision } = modalValidation;
     if (!artisan || !decision) return;
     setModalValidation({ ouvert: false });
     setEnCours(artisan.id);
@@ -234,6 +243,11 @@ export default function PageArtisans() {
                           {artisan.compteSuspendu && (
                             <span className="pastille-suspendu">Suspendu</span>
                           )}
+                          {artisan.statutValidation === 'rejete' && artisan.motifRefus && (
+                            <p className="cellule-meta max-w-[220px]" title={artisan.motifRefus}>
+                              Motif : {artisan.motifRefus}
+                            </p>
+                          )}
                         </div>
                       </td>
 
@@ -339,8 +353,16 @@ export default function PageArtisans() {
         )}
       </Coquille>
 
+      <ModalRefus
+        ouvert={modalValidation.ouvert && modalValidation.decision === 'rejete'}
+        titre={`Refuser l'artisan ${modalValidation.artisan?.nomComplet ?? ''}`}
+        suggestions={SUGGESTIONS_REFUS}
+        onConfirmer={(motif) => confirmerValidation(motif)}
+        onAnnuler={() => setModalValidation({ ouvert: false })}
+      />
+
       <Modal
-        ouvert={modalValidation.ouvert}
+        ouvert={modalValidation.ouvert && modalValidation.decision === 'valide'}
         type={modalValidation.decision === 'valide' ? 'succes' : 'danger'}
         titre={modalValidation.decision === 'valide' ? 'Valider cet artisan ?' : 'Refuser cet artisan ?'}
         message={
@@ -349,7 +371,7 @@ export default function PageArtisans() {
             : `Le profil de ${modalValidation.artisan?.nomComplet} sera refusé et l'artisan en sera notifié.`
         }
         libelleBoutonOk={modalValidation.decision === 'valide' ? 'Valider' : 'Refuser'}
-        onConfirmer={confirmerValidation}
+        onConfirmer={() => confirmerValidation()}
         onAnnuler={() => setModalValidation({ ouvert: false })}
       />
 
