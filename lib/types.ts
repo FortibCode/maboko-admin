@@ -26,6 +26,7 @@ export type TableauDeBord = {
     signalements: number;
     artisansAValider: number;
     chauffeursAValider: number;
+    boutiquesAValider?: number;
     identitesAVerifier: number;
     litigesOuverts: number;
     justifications?: number;
@@ -51,6 +52,28 @@ export type ArtisanAdmin = {
   plan: string;
   derniereConnexion: string | null;
   inscritLe: string | null;
+};
+
+export type BoutiqueAdmin = {
+  id: number;
+  utilisateurId: number;
+  matricule: string | null;
+  nom: string;
+  logoUrl: string | null;
+  categorie: string | null;
+  description: string | null;
+  ville: string | null;
+  quartier: string | null;
+  adresse: string | null;
+  telephone: string | null;
+  whatsapp: string | null;
+  horaires: Record<string, { ouverture: string; fermeture: string } | null> | null;
+  livraison: boolean;
+  statutValidation: 'en_attente' | 'valide' | 'rejete';
+  motifRefus: string | null;
+  archive: boolean;
+  proprietaire: { id: number; nomComplet: string; matricule: string | null } | null;
+  creeLe: string | null;
 };
 
 export type ChauffeurAdmin = {
